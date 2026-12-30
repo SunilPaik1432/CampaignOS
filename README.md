@@ -1,6 +1,10 @@
 # CampaignOS
 Plan. Approve. Launch. • Connected University • EDMO 360 assignment
 
+[Public repository](https://github.com/SunilPaik1432/CampaignOS) · [Verification results](docs/VERIFICATION.md)
+
+The demo credentials below are for local Compose only. The assistant cannot approve or launch. Every plan approval, individual asset approval and simulated launch requires a separate confirmation.
+
 See [research, access matrix, data model, workflow and evaluation review](docs/REVIEW.md).
 
 ### Local demo

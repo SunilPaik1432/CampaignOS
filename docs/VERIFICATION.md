@@ -34,4 +34,6 @@ SQLite unit and API suite. The warning is Starlette's deprecation of httpx TestC
 - verify_stack.py against the disposable PostgreSQL stack required one HTTP 200 and three 409 responses to parallel launch confirmations, one launch audit entry, matching history, 401 after logout and 403 for advisor history, launch and assistant. All assertions passed. Re-run only on a disposable stack, since this creates a simulated launch. The script uses port 3176 by default.
 - npm audit reported zero known vulnerabilities. pip-audit against requirements.txt reported no known vulnerabilities. These are point-in-time advisory checks, not an assessment of all container OS packages.
 - detect-secrets scan --no-verify flagged demo credentials in playwright.config.ts and test_api.py. They are intentionally public local fixtures. Never reuse them for hosted credentials.
-- Hosted prototype pending an authorized Git remote. No live LLM or external hosting verification.
+- Public source snapshot 947fcbb contains the same Git tree as the verified local release cd2d3b1. Signed-out GitHub repository and README requests both returned HTTP 200. Local author email addresses were excluded from public history.
+- Pre-publication checks passed seven focused tests for confirmation, read-only assistance, advisor restrictions and launch. A scan of the exported Git tree flagged only the four local demo fixture assignments listed above.
+- Hosted prototype pending Render workspace confirmation. No live LLM or external application hosting verification.
