@@ -1,8 +1,20 @@
 # CampaignOS verification · 30 December 2026
 
-## Public deployment
+## Final submission audit
 
-[CampaignOS on Render](https://campaignos-sunilpaik1432.onrender.com) runs public release d66f31d on the Free plan, with Neon Free PostgreSQL 16. The initial deployment rejected the default CA store. The corrected service uses the certifi CA bundle with full hostname verification. A separate Neon client check confirmed active TLS with verify-full. Both migrations and the Marketing and Advisor roles were present.
+On 30 December 2026, Render reported release [e5c303f](https://github.com/SunilPaik1432/CampaignOS/commit/e5c303f) live on the Free service. The review used both pages of the EDMO 360 SDE Intern assignment. The 90-character retargeting reminder is an additional project rule. The PDF explicitly specifies Google's 30/90 limits.
+
+After the final changes, 30 focused backend regressions passed, including exact-limit acceptance and over-limit rejection for Google headlines, Google descriptions and retargeting reminders. TypeScript, ESLint and Ruff passed. The earlier full-suite coverage below was not recomputed.
+
+One fresh Edge session against public HTTPS passed in 26 seconds. It checked both hosted accounts, six recommendation rows and their budget controls, audiences, rationale, estimates and selected forecast against the goal. It checked the full program name in Search copy and the reminder counter. Server requests rejected excessive lengths, admission and job guarantees, missing consent and missing confirmation.
+
+The reviewer approved six assets, edited and regenerated a Meta ad, the landing page and the registration form, and reapproved after each change. The simulation listed Meta, LinkedIn, Google Search and Retargeting. The list survived refresh. The API returned 21 timestamped actions with actors and rejected a duplicate launch. The advisor saw the denial screen and received HTTP 403 for planner reads and writes.
+
+The optional assistant handles brief prefilling and read-only advice. The full conversational workflow stretch is not implemented. Approvals and launch use the planner's explicit confirmations.
+
+## Earlier public deployment
+
+[CampaignOS on Render](https://campaignos-sunilpaik1432.onrender.com) was first verified at public release d66f31d on the Free plan, with Neon Free PostgreSQL 16. The initial deployment rejected the default CA store. The corrected service uses the certifi CA bundle with full hostname verification. A separate Neon client check confirmed active TLS with verify-full. Both migrations and the Marketing and Advisor roles were present.
 
 - HTTPS root and readiness returned 200. Verified Secure, HttpOnly, SameSite=Strict cookies, cross-site rejection, missing CSRF header rejection, no cross-origin grant and logout revocation.
 - Marketing generated six recommendations. The selected allocations totaled $1,000 and each forecast matched budget divided by its channel cost. Invalid Google lengths, guaranteed admission and blank consent were rejected.
