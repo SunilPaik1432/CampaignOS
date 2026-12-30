@@ -78,13 +78,59 @@ def test_templates(k):
     assert generate(k, b) != generate(k, b, 1)
 
 
-@pytest.mark.parametrize("field,n", [("Headline", 30), ("Description", 90)])
-def test_boundary(field, n):
-    d = generate("Google Search", brief)
+@pytest.mark.parametrize(
+    "kind,field,n",
+    [
+        ("Google Search", "Headline", 30),
+        ("Google Search", "Description", 90),
+        ("Retargeting", "Reminder", 90),
+    ],
+)
+def test_boundary(kind, field, n):
+    d = generate(kind, brief)
     d[field] = "a" * n
-    validate("Google Search", d)
+    validate(kind, d)
     with pytest.raises(m.HTTPException):
-        validate("Google Search", {**d, field: "a" * (n + 1)})
+        validate(kind, {**d, field: "a" * (n + 1)})
+
+
+@pytest.mark.parametrize(
+    "program",
+    [
+        "Business Administration",
+        "A" * 30,
+        "Master of Science in Computer Science",
+        "Z" * 70,
+    ],
+)
+def test_complete_program(program):
+    b = m.Brief(**dict(brief, program=program, event_type="Info session")).model_dump()
+    for kind in (
+        "Meta",
+        "LinkedIn",
+        "Google Search",
+        "Retargeting",
+        "Organic",
+        "Email",
+        "Landing page",
+    ):
+        content = generate(kind, b)
+        assert program in " ".join(content.values())
+        if "Headline" in content and len(program) <= limits[kind]["Headline"]:
+            assert program in content["Headline"]
+
+
+def test_reminder_api(c, approved):
+    fields = {"Headline": "Come back", "Reminder": "r" * 90}
+    cmd(c, approved, "edit", asset="Retargeting", content=fields)
+    cmd(
+        c,
+        approved,
+        "edit",
+        422,
+        asset="Retargeting",
+        content={**fields, "Reminder": "r" * 91},
+    )
 
 
 @pytest.mark.parametrize(

@@ -247,7 +247,7 @@ def health(s: Session = Depends(db)):
 
 class Brief(Input):
     event_type: Literal["Webinar", "Open house", "Workshop", "Info session"]
-    program: str = Field(max_length=25)
+    program: str = Field(max_length=70)
     title: str = Field(max_length=70)
     audience: str = Field(max_length=140)
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")

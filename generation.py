@@ -13,7 +13,7 @@ limits = {
     "Meta": {"Headline": 40, "Primary text": 125},
     "LinkedIn": {"Headline": 70, "Intro": 150},
     "Google Search": {"Headline": 30, "Description": 90},
-    "Retargeting": {"Headline": 40, "Reminder": 100},
+    "Retargeting": {"Headline": 40, "Reminder": 90},
     "Organic": {"Post": 280},
     "Email": {"Subject": 60, "Body": 500},
     "Landing page": {"Title": 100, "Body": 800},
@@ -85,31 +85,62 @@ class Templates:
         call = ["Register now", "Join us", "Sign up"][version % 3]
         title = f"{call} · {b['title']}"
         body = f"Explore {p} at our {t} on {when}. {TOPICS[t]}. {call}."
+
+        def fit(field: str, preferred: str, fallback: str) -> str:
+            cap = limits[kind][field]
+            for option in (preferred, fallback):
+                if max(len(option), len(unicodedata.normalize("NFKC", option))) <= cap:
+                    return option
+            return f"{t} · {call}"
+
+        def headline(text: str) -> str:
+            return fit("Headline", text, p)
+
+        compact = f"{p} · {call}."
+        if kind == "Meta":
+            return {
+                "Headline": headline(f"Discover {p}"),
+                "Primary text": fit(
+                    "Primary text",
+                    f"Curious about {p}? Join our {t} on {when}. {call}.",
+                    compact,
+                ),
+            }
+        if kind == "LinkedIn":
+            return {
+                "Headline": headline(f"Professional perspectives on {p}"),
+                "Intro": fit(
+                    "Intro",
+                    f"Considering your next career move? Meet our {p} team on {when}. {call}.",
+                    compact,
+                ),
+            }
+        if kind == "Google Search":
+            return {
+                "Headline": headline(f"{p} {t}"),
+                "Description": fit(
+                    "Description", f"{p} · {t} on {when}. {call}.", compact
+                ),
+            }
+        if kind == "Retargeting":
+            return {
+                "Headline": headline(f"Revisit {p}"),
+                "Reminder": fit(
+                    "Reminder",
+                    f"Still exploring {p}? Our {t} starts {when}. {call}.",
+                    compact,
+                ),
+            }
+        if kind == "Email":
+            return {
+                "Subject": fit("Subject", f"Invitation to our {p} {t}", p),
+                "Body": f"Hello,\n{body}\nConnected University | Unsubscribe",
+            }
         return dict(
             zip(
                 limits[kind],
                 {
-                    "Meta": [
-                        f"Discover {p}",
-                        f"Curious about {p}? Join our {t} on {when}. {call}.",
-                    ],
-                    "LinkedIn": [
-                        f"Professional perspectives on {p}",
-                        f"Considering your next career move? Meet our {p} team on {when}. {call}.",
-                    ],
-                    "Google Search": [
-                        f"{p[: 30 - len(t) - 1].rstrip()} {t}",
-                        f"{call} for our {t} on {when}. Explore course options.",
-                    ],
-                    "Retargeting": [
-                        f"Revisit {p}",
-                        f"Still exploring? Our {t} starts {when}. {call}.",
-                    ],
                     "Organic": [f"{body} Share with a friend! #ConnectedUniversity"],
-                    "Email": [
-                        f"Invitation to our {p} {t}",
-                        f"Hello,\n{body}\nConnected University | Unsubscribe",
-                    ],
                     "Landing page": [
                         title,
                         f"{body} Designed for {b['audience']}. Meet Connected University advisors and discuss the application process.",

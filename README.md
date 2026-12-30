@@ -41,7 +41,7 @@ flowchart LR
   Commands -->|SQLAlchemy transaction| DB[(PostgreSQL)]
 ```
 
-One web container keeps the API private, simplifies cookies and supports a single small web service. The two processes share a lifecycle. PostgreSQL runs separately. SQLite is the local test fallback. Health checks verify the proxy, API and database.
+**Key decisions.** One web container keeps the API private, simplifies cookies and supports a single small web service. The two processes share a lifecycle. PostgreSQL runs separately. SQLite is the local test fallback. Health checks verify the proxy, API and database.
 
 **Data model.** Startup migration 1 in main.py creates users (email PK, Argon2id hash, role, lockout), sessions (SHA-256 digest PK, user FK, expiry), plans (UUID PK, owner FK, revision, JSON) and audit (plan FK + revision PK, actor FK, UTC timestamp, action). A migrations table records versions. PostgreSQL serializes migrations with an advisory lock. Append new numbered upgrades for subsequent schema changes. The plan document holds the brief, channel allocations, status, current asset versions with approval flags, and optional immutable launch timestamp and campaign list. This groups changes that must commit together. Migration 2 adds immutable per-revision history alongside the action log, including the complete launch snapshot.
 
@@ -72,11 +72,13 @@ Modeled costs, not live auction data. Registrations = budget / cost. The UI sums
 | Meta |20| Headline 40, Primary text 125 |
 | LinkedIn |50| Headline 70, Intro 150 |
 | Google Search |25| Headline 30, Description 90 |
-| Retargeting |10| Headline 40, Reminder 100 |
+| Retargeting |10| Headline 40, Reminder 90 |
 | Organic |5| Post 280 |
 | Email |4| Subject 60, Body 500 |
 | Landing page |–| Title 100, Body 800 |
 | Registration form |–| Title 100, Name and Email 60 each, fixed Email consent 160 |
+
+The brief accepts program names up to 70 characters. Offline ad templates drop optional headline wording first. If the full name exceeds a headline limit, the headline uses the event type and the accompanying copy carries the complete name.
 
 These are assignment and internal limits. Server checks field sets, lengths, promise patterns and fixed consent during generation, edits, approval and launch. English pattern matching can reject benign phrases or miss paraphrases. Human review remains essential.
 

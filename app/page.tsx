@@ -330,7 +330,7 @@ export default function Home() {
                   </select>
                 </label>
                 {[
-                  ["program", "Program", "text", 25],
+                  ["program", "Program", "text", 70],
                   ["title", "Event title", "text", 70],
                   ["audience", "Target audience", "text", 140],
                   ["date", "Event date", "date"],
@@ -388,7 +388,7 @@ function BriefAssistant() {
     const match = prompt
       .trim()
       .match(
-        /^plan (?:an? )?(webinar|workshop|open house|info session) for (.{1,25}?) on ([a-z]+) (\d{1,2})(?:,? (\d{4}))? with \$([\d,]+)\.?$/i,
+        /^plan (?:an? )?(webinar|workshop|open house|info session) for (.{1,70}?) on ([a-z]+) (\d{1,2})(?:,? (\d{4}))? with \$([\d,]+)\.?$/i,
       );
     if (!match)
       return setReply(
@@ -414,7 +414,7 @@ function BriefAssistant() {
     const data = {
       event_type,
       program,
-      title: program + " " + event_type,
+      title: program.length + event_type.length < 70 ? program + " " + event_type : program,
       date: start.toISOString().slice(0, 10),
       budget: amount.replaceAll(",", ""),
     };
@@ -523,7 +523,13 @@ function Workspace({
       {p.launch && (
         <section className="success">
           <h2>Simulated launch complete</h2>
-          {date(p.launch.at)} · {p.launch.campaigns.join(", ")}
+          <time dateTime={p.launch.at}>{date(p.launch.at)}</time>
+          <h3 className="mt-3 font-semibold">Launched campaigns</h3>
+          <ul aria-label="Launched campaigns" className="my-2 flex flex-wrap gap-2">
+            {p.launch.campaigns.map((name) => (
+              <li key={name} className="rounded-lg bg-white px-3 py-1">{name}</li>
+            ))}
+          </ul>
           <p>No ads published or messages sent.</p>
         </section>
       )}
