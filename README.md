@@ -1,7 +1,9 @@
 # CampaignOS
 Plan. Approve. Launch. • Connected University • EDMO 360 assignment
 
-[Public repository](https://github.com/SunilPaik1432/CampaignOS) · [Verification results](docs/VERIFICATION.md)
+[Live CampaignOS](https://campaignos-sunilpaik1432.onrender.com) · [Public repository](https://github.com/SunilPaik1432/CampaignOS) · [Verification results](docs/VERIFICATION.md)
+
+The hosted demo uses Render Free and Neon Free PostgreSQL. Allow time for a cold start. Use the separately supplied reviewer credentials. All demo participants share fictional data, so please enter only fictional event briefs. No real campaigns are published.
 
 The demo credentials below are for local Compose only. The assistant cannot approve or launch. Every plan approval, individual asset approval and simulated launch requires a separate confirmation.
 
@@ -81,7 +83,13 @@ These are assignment and internal limits. Server checks field sets, lengths, pro
 Offline templates are default. Optionally set LLM_URL to a trusted OpenAI-compatible chat completions endpoint, LLM_MODEL and LLM_KEY on the server. This sends fictional briefs to that provider and may incur costs. The registration form always uses the local template. Network and decoding failures use offline fallback. Invalid generated copy aborts approval. The assistant optionally uses the same provider for intent classification.
 
 ### Deployment
-Use the included render.yaml Docker blueprint with a separately provisioned persistent PostgreSQL database. Select only free resources, check availability before provisioning and supply a TLS-enabled DATABASE_URL, MARKETING_PASSWORD and ADVISOR_PASSWORD as private variables. Choose unique random passwords of at least 12 characters. Keep Secure cookies enabled and use HTTPS. Verify /api/health, both roles and a simulated launch. Never reuse the demo database. [Free Render instances](https://render.com/docs/free) are preview resources. Check usage, sleep and database expiration before provisioning. No hosted deployment is included.
+Use the Dockerfile on a Render Free web service with a separate [Neon Free](https://neon.com/pricing) PostgreSQL project. The example render.yaml lists required variables. Check free quotas and overage settings before provisioning.
+
+1. Set DATABASE_URL privately in Render using Neon's direct PostgreSQL connection. Keep channel binding enabled. This image uses sslmode=verify-full and sslrootcert=/usr/local/lib/python3.12/site-packages/certifi/cacert.pem. Recheck the CA path if changing Python versions.
+2. Supply unique random MARKETING_PASSWORD and ADVISOR_PASSWORD values of at least 12 characters before first boot. Set SECURE_COOKIE=true. Omit LLM settings for offline generation.
+3. Deploy and check [API readiness](https://campaignos-sunilpaik1432.onrender.com/api/health). Startup runs migrations and seeds missing accounts. Next.js proxies same-origin requests to the loopback API, so no cross-origin access is required.
+
+[Free Render instances](https://render.com/docs/free) are preview resources. The hosted instance uses manual deployments so documentation pushes do not restart the application.
 
 ### Verification and traceability
 For local development use Node 24+, Python 3.12 and a project .venv. Activate it, install requirements.txt and pytest-cov, then run npm ci. Install Chromium via npx playwright install chromium or set BROWSER_CHANNEL=msedge with Edge installed.
@@ -122,6 +130,6 @@ Playwright starts a production Next server on 3100 and an isolated SQLite API on
 - Playwright on Edge passed 5 tests covering mobile advisor denial, marketing through launch and refresh, keyboard workflow, assistant follow-ups, compliance failures and layout overflow checks at 375, 820 and 1440 pixels.
 - Compose built and both services reached healthy status. PostgreSQL 16.16 persisted a simulated four-channel launch and nine audit entries after app restart. Duplicate launch returned 409.
 - To repeat the smoke check on a demo stack, run `python smoke.py` (creates a simulated launch), restart the app and run `python smoke.py <printed-plan-id>` to verify it.
-- External LLM and hosted deployment were not exercised.
+- The hosted application was checked separately over HTTPS. See the linked verification report. No external LLM calls were made.
 
 [Detailed verification report](docs/VERIFICATION.md)

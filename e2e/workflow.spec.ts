@@ -67,7 +67,9 @@ for (const width of [375, 820, 1440]) {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-    await page.getByRole("button", { name: "New event" }).press("Enter");
+    const newEvent = page.getByRole("button", { name: "New event" });
+    await expect(newEvent).toBeEnabled();
+    await newEvent.press("Enter");
     await fits();
     await page.getByText("Computer Science sample").click();
     await page.getByText("Get recommendations").click();

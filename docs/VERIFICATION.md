@@ -1,6 +1,19 @@
 # CampaignOS verification · 30 December 2026
 
-Local Windows checkout on D:, Python 3.12, Node 26, Edge via Playwright, Linux Docker Compose. Application commit 9f35211. No hosted test is represented here.
+## Public deployment
+
+[CampaignOS on Render](https://campaignos-sunilpaik1432.onrender.com) runs public release d66f31d on the Free plan, with Neon Free PostgreSQL 16. The initial deployment rejected the default CA store. The corrected service uses the certifi CA bundle with full hostname verification. A separate Neon client check confirmed active TLS with verify-full. Both migrations and the Marketing and Advisor roles were present.
+
+- HTTPS root and readiness returned 200. Verified Secure, HttpOnly, SameSite=Strict cookies, cross-site rejection, missing CSRF header rejection, no cross-origin grant and logout revocation.
+- Marketing generated six recommendations. The selected allocations totaled $1,000 and each forecast matched budget divided by its channel cost. Invalid Google lengths, guaranteed admission and blank consent were rejected.
+- Missing confirmations, incomplete approvals and stale revisions were blocked. Four concurrent confirmations yielded one 200 and three 409 responses. A separate authenticated session recovered the launch. Neon showed nine snapshots and one launch audit entry.
+- Advisor UI denied entry. The API returned 403 for history, launch and assistant access. Anonymous plan access returned 401.
+- Five Edge scenarios passed across the initial run and targeted rerun against public HTTPS. They covered both roles, brief entry, assistant follow-up, editing, regeneration, approval, simulated launch, refresh and layout checks at 375, 820 and 1440 px. Keyboard tests now wait until the dashboard button is enabled.
+- Offline generation only. No actual advertisements, student data or paid model calls.
+
+## Local verification environment
+
+Windows checkout on D:, Python 3.12, Node 26, Edge via Playwright, Linux Docker Compose. Local application commit 9f35211.
 
 ## Backend
 ```text
@@ -36,4 +49,3 @@ SQLite unit and API suite. The warning is Starlette's deprecation of httpx TestC
 - detect-secrets scan --no-verify flagged demo credentials in playwright.config.ts and test_api.py. They are intentionally public local fixtures. Never reuse them for hosted credentials.
 - Public source snapshot 947fcbb contains the same Git tree as the verified local release cd2d3b1. Signed-out GitHub repository and README requests both returned HTTP 200. Local author email addresses were excluded from public history.
 - Pre-publication checks passed seven focused tests for confirmation, read-only assistance, advisor restrictions and launch. A scan of the exported Git tree flagged only the four local demo fixture assignments listed above.
-- Hosted prototype pending Render workspace confirmation. No live LLM or external application hosting verification.
