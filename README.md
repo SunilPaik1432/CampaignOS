@@ -9,6 +9,47 @@ The demo credentials below are for local Compose only. The assistant cannot appr
 
 See [research, access matrix, data model, workflow and evaluation review](docs/REVIEW.md).
 
+### Engineering Highlights
+
+- **Launch protection.** Four simultaneous confirmations produced one HTTP 200 and three HTTP 409 conflicts. The winning transaction recorded one launch, its snapshot and its audit entry.
+- **Revision checks.** A stale update returns HTTP 409 so an older browser tab cannot overwrite newer work.
+- **Server-side enforcement.** The API checks the user's role, plan ownership, channel limits, claims and email consent.
+- **Approval resets.** Editing or regenerating an asset clears its approval. The new version needs review before launch.
+- **Offline generation.** Templates and an optional LLM provider share one interface. The hosted demo uses templates.
+- **Persistent history.** PostgreSQL retains each revision with an append-only record of who acted, what changed and when.
+
+### Quick Reviewer Verification
+
+| Try this | Expected result |
+|---|---|
+| Save a 31-character Google Search headline | Blocked at the 30-character limit |
+| Save a 91-character Google Search description | Blocked at the 90-character limit |
+| Save a 91-character retargeting reminder | Blocked at the 90-character limit |
+| Promise guaranteed admission or employment | Blocked by the claims check |
+| Submit a registration form without email consent via the API | Blocked. The UI also locks the required consent field. |
+| Request `GET /api/plans` as an Admissions Advisor | HTTP 403 |
+| Edit and save an approved asset | Approval resets to Review |
+| Try to launch with an unapproved asset | Launch is disabled and the API rejects the request |
+| Refresh after a simulated launch and reopen the event | Launched channels, timestamp and audit history persist |
+
+### Live Demo Screenshots
+
+![Marketing dashboard for Explore campus showing spend, registration goal and six channel forecasts](docs/screenshots/marketing-recommendations.png)
+
+*Marketing dashboard and recommendations.* The open house plan allocates $2,499 across three channels. The comparison chart shows how that selection differs from the recommended mix.
+
+![Meta ad editor rejecting a guaranteed admission claim](docs/screenshots/compliance-block.png)
+
+*Compliance check.* The server rejected the headline and left the invalid edit unsaved.
+
+![Simulated launch summary listing Meta, LinkedIn, Google Search and Retargeting](docs/screenshots/launch-summary.png)
+
+*Launch summary.* The workshop simulation lists four channels and the launch time. No ads or messages were sent.
+
+![Workshop activity timeline with the marketing user, timestamp and action on each revision](docs/screenshots/audit-history.png)
+
+*Audit history.* The same workshop's timeline traces the launch back through six asset approvals, plan approval and brief creation.
+
 ### Local demo
 With Docker Compose v2 running, from this repository:
 
@@ -125,11 +166,13 @@ Playwright starts a production Next server on 3100 and an isolated SQLite API on
 
 **AI disclosure.** OpenAI Codex authored the implementation, tests and documentation and ran local verification. Runtime generation is deterministic unless a separate provider is configured.
 
-### Verified locally on 2026-12-30
+### Verification results · 30 December 2026
 
 - Ruff, ESLint, TypeScript and Next production build passed.
-- Pytest on SQLite passed 88 tests with 97.70% statement coverage (434 statements, 10 missed across main, generation and planning). Starlette issued one TestClient deprecation warning about httpx.
-- Playwright on Edge passed 5 tests covering mobile advisor denial, marketing through launch and refresh, keyboard workflow, assistant follow-ups, compliance failures and layout overflow checks at 375, 820 and 1440 pixels.
+- **Earlier full suite.** 88 Pytest tests passed on SQLite. Statement coverage was 97.70% across `main.py`, `generation.py` and `planning.py` only. Starlette issued one TestClient deprecation warning about httpx.
+- **Earlier production browser checks.** Five Edge scenarios passed across the initial run and targeted rerun, including advisor denial and keyboard workflows at 375, 820 and 1440 pixels.
+- **Final release `e5c303f`.** 30 focused backend regression tests passed. Coverage was not recomputed after these changes.
+- **Final production smoke test.** One fresh Edge session passed both role checks and the marketing workflow through launch and refresh.
 - Compose built and both services reached healthy status. PostgreSQL 16.16 persisted a simulated four-channel launch and nine audit entries after app restart. Duplicate launch returned 409.
 - To repeat the smoke check on a demo stack, run `python smoke.py` (creates a simulated launch), restart the app and run `python smoke.py <printed-plan-id>` to verify it.
 - The hosted application was checked separately over HTTPS. See the linked verification report. No external LLM calls were made.
