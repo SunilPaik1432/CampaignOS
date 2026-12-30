@@ -1,0 +1,12 @@
+**
+!package*.json
+!app/
+!app/**
+!*.mjs
+!tsconfig.json
+!requirements.txt
+!generation.py
+!main.py
+!start.sh
+
+!planning.py

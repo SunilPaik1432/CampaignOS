@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-postgres-demo}
+      POSTGRES_DB: campaign
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d campaign"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  app:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CAMPAIGN_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-local-postgres-demo}@db/campaign
+      MARKETING_PASSWORD: ${MARKETING_PASSWORD:-Marketing-Test-42}
+      ADVISOR_PASSWORD: ${ADVISOR_PASSWORD:-Advisor-Test-42}
+      SECURE_COOKIE: ${SECURE_COOKIE:-false}
+      LLM_URL: ${LLM_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_KEY: ${LLM_KEY:-}
+volumes:
+  data:
